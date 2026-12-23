@@ -5,68 +5,95 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Portfolio personale</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
 </head>
 
-<body>
-    <header>
-        <h1>Maurizio</h1>
-        <p>Sviluppatore web e appassionato di intelligenza artificiale.</p>
-        <nav aria-label="Navigazione principale">
-            <a href="#chi-sono">Chi sono</a>
-            <a href="#progetti">Progetti</a>
-            <a href="#contatti">Contatti</a>
+<body class="min-h-screen bg-slate-50 text-slate-900">
+    <header class="fixed inset-x-0 top-0 z-50 border-b border-slate-200 bg-white/95 backdrop-blur">
+        <nav class="mx-auto flex max-w-5xl flex-col items-center justify-between gap-3 px-6 py-4 sm:flex-row"
+            aria-label="Navigazione principale">
+            <p class="font-semibold text-slate-950">Maurizio</p>
+            <p class="flex flex-wrap justify-center gap-5 text-sm font-medium text-slate-600">
+                <a class="transition-colors hover:text-slate-950" href="#chi-sono">Chi sono</a>
+                <a class="transition-colors hover:text-slate-950" href="#progetti">Progetti</a>
+                <a class="transition-colors hover:text-slate-950" href="#contatti">Contatti</a>
+            </p>
         </nav>
     </header>
 
-    <main>
-        <section id="chi-sono">
-            <h2>Chi sono</h2>
-            <p>Sono uno sviluppatore in apprendimento, interessato alla realizzazione di siti web accessibili e utili.
-            </p>
+    <main class="mx-auto max-w-5xl px-6 pt-36">
+        <header class="py-16 sm:py-24">
+            <h1 class="max-w-3xl text-4xl font-bold tracking-tight text-slate-950 sm:text-6xl">Maurizio</h1>
+            <p class="mt-5 max-w-2xl text-lg leading-8 text-slate-600">Sviluppatore web e appassionato di intelligenza
+                artificiale.</p>
+        </header>
+
+        <section id="chi-sono" class="scroll-mt-28 border-t border-slate-200 py-16">
+            <h2 class="text-2xl font-bold text-slate-950">Chi sono</h2>
+            <p class="mt-4 max-w-2xl leading-7 text-slate-600">Sono uno sviluppatore in apprendimento, interessato alla
+                realizzazione di siti web accessibili e utili.</p>
         </section>
 
-        <section id="progetti">
-            <h2>Progetti</h2>
+        <section id="progetti"
+            class="scroll-mt-28 grid grid-cols-1 gap-6 border-t border-slate-200 py-16 md:grid-cols-2">
+            <h2 class="mb-2 text-2xl font-bold text-slate-950 md:col-span-2">Progetti</h2>
 
-            <article>
-                <h3>Portfolio personale</h3>
-                <p>Una pagina responsive che presenta il mio percorso e i miei lavori.</p>
-                <a href="#" aria-label="Visita il progetto Portfolio personale">Visita il progetto</a>
+            <article
+                class="rounded-xl border border-slate-200 bg-white p-6 shadow-sm transition-shadow hover:shadow-md">
+                <h3 class="text-xl font-semibold text-slate-950">Portfolio personale</h3>
+                <p class="mt-3 leading-7 text-slate-600">Una pagina responsive che presenta il mio percorso e i miei
+                    lavori.</p>
+                <a class="mt-5 inline-block rounded-lg border border-slate-300 px-4 py-2 text-sm font-semibold text-slate-900 transition-colors hover:border-slate-500 hover:bg-slate-50 focus:outline-none focus:ring-2 focus:ring-sky-500 focus:ring-offset-2"
+                    href="#" aria-label="Visita il progetto Portfolio personale">Visita il progetto</a>
             </article>
 
-            <article>
-                <h3>Applicazione AI</h3>
-                <p>Una piccola applicazione sperimentale basata sull'intelligenza artificiale.</p>
-                <a href="#" aria-label="Visita il progetto Applicazione AI">Visita il progetto</a>
+            <article
+                class="rounded-xl border border-slate-200 bg-white p-6 shadow-sm transition-shadow hover:shadow-md">
+                <h3 class="text-xl font-semibold text-slate-950">Applicazione AI</h3>
+                <p class="mt-3 leading-7 text-slate-600">Una piccola applicazione sperimentale basata sull'intelligenza
+                    artificiale.</p>
+                <a class="mt-5 inline-block rounded-lg border border-slate-300 px-4 py-2 text-sm font-semibold text-slate-900 transition-colors hover:border-slate-500 hover:bg-slate-50 focus:outline-none focus:ring-2 focus:ring-sky-500 focus:ring-offset-2"
+                    href="#" aria-label="Visita il progetto Applicazione AI">Visita il progetto</a>
             </article>
         </section>
 
-        <section id="contatti">
-            <h2>Contatti</h2>
-            <form action="#" method="post">
+        <section id="contatti" class="scroll-mt-28 border-t border-slate-200 py-16">
+            <h2 class="text-center text-2xl font-bold text-slate-950">Contatti</h2>
+            <form
+                class="mx-auto mt-8 max-w-xl space-y-6 rounded-xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8"
+                action="#" method="post">
                 <p>
-                    <label for="nome">Nome</label>
-                    <input type="text" id="nome" name="nome" required>
+                    <label class="mb-2 block text-sm font-semibold text-slate-800" for="nome">Nome</label>
+                    <input
+                        class="block w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-slate-950 outline-none transition focus:border-sky-500 focus:ring-2 focus:ring-sky-500/30"
+                        type="text" id="nome" name="nome" autocomplete="name" required>
                 </p>
 
                 <p>
-                    <label for="email">Email</label>
-                    <input type="email" id="email" name="email" required>
+                    <label class="mb-2 block text-sm font-semibold text-slate-800" for="email">Email</label>
+                    <input
+                        class="block w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-slate-950 outline-none transition focus:border-sky-500 focus:ring-2 focus:ring-sky-500/30"
+                        type="email" id="email" name="email" autocomplete="email" required>
                 </p>
 
                 <p>
-                    <label for="messaggio">Messaggio</label>
-                    <textarea id="messaggio" name="messaggio" rows="5" required></textarea>
+                    <label class="mb-2 block text-sm font-semibold text-slate-800" for="messaggio">Messaggio</label>
+                    <textarea
+                        class="block w-full resize-y rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-slate-950 outline-none transition focus:border-sky-500 focus:ring-2 focus:ring-sky-500/30"
+                        id="messaggio" name="messaggio" rows="5" required></textarea>
                 </p>
 
-                <button type="submit">Invia</button>
+                <button
+                    class="w-full rounded-lg bg-slate-950 px-4 py-3 font-semibold text-white transition-colors hover:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-sky-500 focus:ring-offset-2"
+                    type="submit">Invia</button>
             </form>
         </section>
     </main>
 
-    <footer>
+    <footer class="border-t border-slate-200 px-6 py-8 text-center text-sm text-slate-600">
         <p>© 2026 Maurizio</p>
-        <a href="https://github.com/" target="_blank" rel="noopener noreferrer">GitHub</a>
+        <a class="mt-2 inline-block font-semibold text-slate-900 transition-colors hover:text-sky-700 focus:outline-none focus:ring-2 focus:ring-sky-500 focus:ring-offset-2"
+            href="https://github.com/" target="_blank" rel="noopener noreferrer">GitHub</a>
     </footer>
 </body>
 
