@@ -4,12 +4,19 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Portfolio personale</title>
+    <title>Maurizio | Portfolio Web e Intelligenza Artificiale</title>
+    <meta name="description"
+        content="Portfolio di Maurizio: progetti web accessibili, JavaScript e intelligenza artificiale.">
     <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
     <link rel="icon" href="data:,">
 </head>
 
 <body class="min-h-screen bg-slate-50 text-slate-900">
+    <a href="#contenuto-principale"
+        class="sr-only rounded-lg bg-white px-4 py-3 font-semibold text-slate-950 shadow focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:outline-none focus:ring-2 focus:ring-sky-500">
+        Salta al contenuto principale
+    </a>
+
     <header class="fixed inset-x-0 top-0 z-50 border-b border-slate-200 bg-white/95 backdrop-blur">
         <nav class="mx-auto flex max-w-5xl flex-col items-center justify-between gap-3 px-6 py-4 sm:flex-row"
             aria-label="Navigazione principale">
@@ -17,12 +24,13 @@
             <p class="flex flex-wrap justify-center gap-5 text-sm font-medium text-slate-600">
                 <a class="transition-colors hover:text-slate-950" href="#chi-sono">Chi sono</a>
                 <a class="transition-colors hover:text-slate-950" href="#progetti">Progetti</a>
+                <a class="transition-colors hover:text-slate-950" href="#chiedi-al-portfolio">Chiedi al Portfolio</a>
                 <a class="transition-colors hover:text-slate-950" href="#contatti">Contatti</a>
             </p>
         </nav>
     </header>
 
-    <main class="mx-auto max-w-5xl px-6 pt-36">
+    <main id="contenuto-principale" class="mx-auto max-w-5xl px-6 pt-36">
         <header class="py-16 sm:py-24">
             <h1 class="max-w-3xl text-4xl font-bold tracking-tight text-slate-950 sm:text-6xl">Maurizio</h1>
             <p id="greeting" class="mt-4 max-w-2xl text-base font-medium text-sky-700"></p>
@@ -38,15 +46,23 @@
 
         <section id="progetti" class="scroll-mt-28 border-t border-slate-200 py-16">
             <h2 class="mb-6 text-2xl font-bold text-slate-950">Progetti</h2>
-            <div class="mb-6 flex flex-wrap gap-3" aria-label="Filtra i progetti">
-                <button type="button" data-categoria="Tutti"
-                    class="rounded-lg border border-slate-300 bg-slate-950 px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-sky-500 focus:ring-offset-2">Tutti</button>
-                <button type="button" data-categoria="HTML"
-                    class="rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-semibold text-slate-900 transition-colors hover:bg-slate-100 focus:outline-none focus:ring-2 focus:ring-sky-500 focus:ring-offset-2">HTML</button>
-                <button type="button" data-categoria="AI"
-                    class="rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-semibold text-slate-900 transition-colors hover:bg-slate-100 focus:outline-none focus:ring-2 focus:ring-sky-500 focus:ring-offset-2">AI</button>
+            <div class="mb-6 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+                <div class="flex flex-wrap gap-3" role="group" aria-label="Filtra i progetti per categoria">
+                    <button type="button" data-categoria="Tutti" aria-pressed="true"
+                        class="rounded-lg border border-slate-300 bg-slate-950 px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-sky-500 focus:ring-offset-2">Tutti</button>
+                    <button type="button" data-categoria="HTML" aria-pressed="false"
+                        class="rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-semibold text-slate-900 transition-colors hover:bg-slate-100 focus:outline-none focus:ring-2 focus:ring-sky-500 focus:ring-offset-2">HTML</button>
+                    <button type="button" data-categoria="AI" aria-pressed="false"
+                        class="rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-semibold text-slate-900 transition-colors hover:bg-slate-100 focus:outline-none focus:ring-2 focus:ring-sky-500 focus:ring-offset-2">AI</button>
+                </div>
+                <div class="w-full sm:max-w-xs">
+                    <label for="cerca-progetti" class="sr-only">Cerca progetti per titolo o descrizione</label>
+                    <input id="cerca-progetti" name="cerca-progetti" type="search"
+                        placeholder="Cerca per titolo o descrizione..." autocomplete="off"
+                        class="block w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-950 placeholder:text-slate-400 outline-none transition focus:border-sky-500 focus:ring-2 focus:ring-sky-500/30">
+                </div>
             </div>
-            <div id="lista-progetti" class="grid grid-cols-1 gap-6 md:grid-cols-2">
+            <div id="lista-progetti" class="grid grid-cols-1 gap-6 md:grid-cols-2" aria-live="polite">
             </div>
 
             <aside class="mt-8 rounded-xl border border-slate-200 bg-white p-6" aria-labelledby="repository-github">
@@ -57,11 +73,39 @@
             </aside>
         </section>
 
+        <section id="chiedi-al-portfolio" class="scroll-mt-28 border-t border-slate-200 py-16">
+            <h2 id="titolo-chat" class="text-2xl font-bold text-slate-950">Chiedi al Portfolio</h2>
+            <p class="mt-3 max-w-2xl leading-7 text-slate-600">Fai una domanda sui miei progetti, sulle tecnologie che
+                uso o su come contattarmi.</p>
+
+            <div class="mt-8 rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
+                <ol id="storico-chat" class="max-h-96 space-y-4 overflow-y-auto pr-1" aria-label="Storico dei messaggi"
+                    aria-live="polite" aria-busy="false">
+                </ol>
+
+                <p id="stato-caricamento-chat" class="mt-4 hidden items-center gap-2 text-sm font-medium text-sky-700"
+                    role="status" aria-live="polite">
+                    <span class="inline-block h-2 w-2 animate-pulse rounded-full bg-sky-600" aria-hidden="true"></span>
+                    <span>Elaborazione della risposta...</span>
+                </p>
+
+                <form id="form-chat" class="mt-6 flex flex-col gap-3 sm:flex-row" aria-labelledby="titolo-chat"
+                    novalidate>
+                    <label for="domanda-chat" class="sr-only">Scrivi una domanda per il portfolio</label>
+                    <input id="domanda-chat" name="domanda" type="text"
+                        placeholder="Es. Quali progetti AI hai realizzato?" autocomplete="off" required
+                        class="block w-full flex-1 rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-slate-950 placeholder:text-slate-400 outline-none transition focus:border-sky-500 focus:ring-2 focus:ring-sky-500/30 disabled:cursor-not-allowed disabled:bg-slate-100 disabled:text-slate-500">
+                    <button id="invia-chat" type="submit"
+                        class="rounded-lg bg-slate-950 px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-sky-500 focus:ring-offset-2 disabled:cursor-not-allowed disabled:bg-slate-400">Invia</button>
+                </form>
+            </div>
+        </section>
+
         <section id="contatti" class="scroll-mt-28 border-t border-slate-200 py-16">
-            <h2 class="text-center text-2xl font-bold text-slate-950">Contatti</h2>
+            <h2 id="titolo-contatti" class="text-center text-2xl font-bold text-slate-950">Contatti</h2>
             <form
                 class="mx-auto mt-8 max-w-xl space-y-6 rounded-xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8"
-                action="#" method="post">
+                action="#" method="post" aria-labelledby="titolo-contatti">
                 <p>
                     <label class="mb-2 block text-sm font-semibold text-slate-800" for="nome">Nome</label>
                     <input
@@ -93,7 +137,8 @@
     <footer class="border-t border-slate-200 px-6 py-8 text-center text-sm text-slate-600">
         <p>© <span id="year"></span> Maurizio</p>
         <a class="mt-2 inline-block font-semibold text-slate-900 transition-colors hover:text-sky-700 focus:outline-none focus:ring-2 focus:ring-sky-500 focus:ring-offset-2"
-            href="https://github.com/" target="_blank" rel="noopener noreferrer">GitHub</a>
+            href="https://github.com/" target="_blank" rel="noopener noreferrer"
+            aria-label="Profilo GitHub di Maurizio">GitHub</a>
     </footer>
 
     <script type="module" src="app.js"></script>
