@@ -3,46 +3,36 @@ const adesso = new Date();
 const ora = adesso.getHours();
 const anno = adesso.getFullYear();
 
-let saluto;
+const creaSaluto = (nomeUtente, oraSaluto = 12) => {
+    let saluto;
 
-if (ora < 12) {
-    saluto = "Buongiorno";
-} else if (ora < 18) {
-    saluto = "Buon pomeriggio";
-} else {
-    saluto = "Buonasera";
-}
+    if (oraSaluto < 12) {
+        saluto = "Buongiorno";
+    } else if (oraSaluto < 18) {
+        saluto = "Buon pomeriggio";
+    } else {
+        saluto = "Buonasera";
+    }
+
+    return `${saluto} ${nomeUtente}, benvenuto nel mio sito web!`;
+};
 
 const elementoSaluto = document.getElementById("greeting");
 const elementoAnno = document.getElementById("year");
 
 if (elementoSaluto) {
-    elementoSaluto.textContent = `${saluto} ${nome}, benvenuto nel mio sito web!`;
+    elementoSaluto.textContent = creaSaluto(nome, ora);
 }
 
 if (elementoAnno) {
     elementoAnno.textContent = anno;
 }
 
-const creaSaluto = (nome, ora = 12) => {
-    let saluto;
+console.log(creaSaluto(nome));
+console.log(creaSaluto(nome, 9));
+console.log(creaSaluto(nome, 20));
 
-    if (ora < 12) {
-        saluto = "Buongiorno";
-    } else if (ora < 18) {
-        saluto = "Buon pomeriggio";
-    } else {
-        saluto = "Buonasera";
-    }
-
-    return `${saluto} ${nome}, benvenuto nel mio sito web!`;
-};
-
-console.log(creaSaluto("Maurizio"));       // Buon pomeriggio Maurizio...
-console.log(creaSaluto("Maurizio", 9));   // Buongiorno Maurizio...
-console.log(creaSaluto("Maurizio", 20));  // Buonasera Maurizio...
-
-const progetti = [
+let progetti = [
     {
         id: 1,
         titolo: "Portfolio Web & AI",
@@ -70,11 +60,28 @@ const progetti = [
 ];
 
 const filtraPerCategoria = (lista, categoria) => {
-    if (categoria === "tutti" || categoria === "Tutti") {
+    const categoriaNormalizzata = categoria.trim().toLowerCase();
+
+    if (categoriaNormalizzata === "tutti") {
         return lista;
     }
 
-    return lista.filter(progetto => progetto.categoria === categoria);
+    return lista.filter((progetto) =>
+        progetto.categoria.trim().toLowerCase() === categoriaNormalizzata
+    );
+};
+
+const filtraPerRicerca = (lista, testo) => {
+    const query = testo.trim().toLowerCase();
+
+    if (!query) {
+        return lista;
+    }
+
+    return lista.filter(({ titolo, descrizione }) =>
+        titolo.toLowerCase().includes(query) ||
+        descrizione.toLowerCase().includes(query)
+    );
 };
 
 console.log(filtraPerCategoria(progetti, "Tutti"));
@@ -116,32 +123,88 @@ console.log(nuoviProgetti);
 
 const listaProgetti = document.querySelector("#lista-progetti");
 const pulsantiCategoria = document.querySelectorAll("[data-categoria]");
+const campoRicerca = document.querySelector("#cerca-progetti");
+
+let categoriaAttiva = "Tutti";
+let testoRicerca = campoRicerca ? campoRicerca.value : "";
 
 const renderizzaProgetti = (lista) => {
-    if (listaProgetti) {
-        listaProgetti.innerHTML = lista.map(creaCardHTML).join("");
+    if (!listaProgetti) {
+        return;
     }
+
+    if (lista.length === 0) {
+        listaProgetti.innerHTML = `
+            <p class="col-span-full rounded-xl border border-slate-200 bg-white p-6 text-center text-slate-600">
+                Nessun progetto trovato per i filtri selezionati.
+            </p>
+        `;
+        return;
+    }
+
+    listaProgetti.innerHTML = lista.map(creaCardHTML).join("");
 };
 
-renderizzaProgetti(progetti);
+const aggiornaProgetti = () => {
+    const filtratiPerCategoria = filtraPerCategoria(progetti, categoriaAttiva);
+    const progettiFiltrati = filtraPerRicerca(filtratiPerCategoria, testoRicerca);
+
+    renderizzaProgetti(progettiFiltrati);
+};
+
+aggiornaProgetti();
 
 pulsantiCategoria.forEach((pulsante) => {
     pulsante.addEventListener("click", () => {
-        const categoria = pulsante.dataset.categoria;
-        const progettiFiltrati = filtraPerCategoria(progetti, categoria);
-
-        renderizzaProgetti(progettiFiltrati);
+        categoriaAttiva = pulsante.dataset.categoria;
+        aggiornaProgetti();
 
         pulsantiCategoria.forEach((elemento) => {
             const selezionato = elemento === pulsante;
-            elemento.setAttribute("aria-pressed", selezionato);
+            elemento.setAttribute("aria-pressed", String(selezionato));
             elemento.classList.toggle("bg-slate-950", selezionato);
             elemento.classList.toggle("text-white", selezionato);
+            elemento.classList.toggle("hover:bg-slate-800", selezionato);
             elemento.classList.toggle("bg-white", !selezionato);
             elemento.classList.toggle("text-slate-900", !selezionato);
+            elemento.classList.toggle("hover:bg-slate-100", !selezionato);
         });
     });
 });
+
+if (campoRicerca) {
+    campoRicerca.addEventListener("input", (evento) => {
+        testoRicerca = evento.target.value;
+        aggiornaProgetti();
+    });
+}
+
+const aggiungiProgettiDaJSON = (stringaJSON) => {
+    try {
+        const nuovi = JSON.parse(stringaJSON);
+
+        if (!Array.isArray(nuovi)) {
+            console.error("JSON non valido: è atteso un array di progetti.");
+            return progetti;
+        }
+
+        progetti = [...progetti, ...nuovi];
+        const progettiFiltrati = filtraPerRicerca(
+            filtraPerCategoria(progetti, categoriaAttiva),
+            testoRicerca
+        );
+        renderizzaProgetti(progettiFiltrati);
+
+        return progetti;
+    } catch (errore) {
+        console.error("Errore nel parsing del JSON dei progetti:", errore.message);
+        return progetti;
+    }
+};
+
+if (typeof window !== "undefined") {
+    window.aggiungiProgettiDaJSON = aggiungiProgettiDaJSON;
+}
 
 async function caricaRepoGitHub() {
     const listaRepository = document.querySelector("#lista-repository");
@@ -181,4 +244,167 @@ async function caricaRepoGitHub() {
 }
 
 caricaRepoGitHub();
+
+const formChat = document.querySelector("#form-chat");
+const inputChat = document.querySelector("#domanda-chat");
+const pulsanteInviaChat = document.querySelector("#invia-chat");
+const storicoChat = document.querySelector("#storico-chat");
+const statoCaricamentoChat = document.querySelector("#stato-caricamento-chat");
+
+let chatInCaricamento = false;
+
+const storicoMessaggi = [
+    {
+        ruolo: "assistente",
+        testo: "Ciao! Chiedimi informazioni sui miei progetti (HTML o AI), su chi sono o su come contattarmi."
+    }
+];
+
+const renderizzaStoricoChat = () => {
+    if (!storicoChat) {
+        return;
+    }
+
+    storicoChat.replaceChildren();
+
+    storicoMessaggi.forEach(({ ruolo, testo }) => {
+        const elemento = document.createElement("li");
+        const bolla = document.createElement("div");
+        const etichetta = document.createElement("p");
+        const contenuto = document.createElement("p");
+
+        const eUtente = ruolo === "utente";
+        const eErrore = ruolo === "errore";
+
+        elemento.className = eUtente ? "flex justify-end" : "flex justify-start";
+
+        if (eUtente) {
+            bolla.className = "max-w-[85%] rounded-xl bg-slate-950 px-4 py-3 text-sm leading-6 text-white";
+            etichetta.className = "mb-1 text-xs font-semibold text-sky-300";
+            etichetta.textContent = "Tu";
+        } else if (eErrore) {
+            bolla.className = "max-w-[85%] rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm leading-6 text-red-700";
+            etichetta.className = "mb-1 text-xs font-semibold text-red-700";
+            etichetta.textContent = "Errore";
+        } else {
+            bolla.className = "max-w-[85%] rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm leading-6 text-slate-800";
+            etichetta.className = "mb-1 text-xs font-semibold text-sky-700";
+            etichetta.textContent = "Portfolio";
+        }
+
+        contenuto.className = "whitespace-pre-line";
+        contenuto.textContent = testo;
+
+        bolla.append(etichetta, contenuto);
+        elemento.append(bolla);
+        storicoChat.append(elemento);
+    });
+
+    storicoChat.scrollTop = storicoChat.scrollHeight;
+};
+
+const impostaCaricamentoChat = (attivo) => {
+    chatInCaricamento = attivo;
+
+    if (storicoChat) {
+        storicoChat.setAttribute("aria-busy", String(attivo));
+    }
+
+    if (statoCaricamentoChat) {
+        statoCaricamentoChat.classList.toggle("hidden", !attivo);
+        statoCaricamentoChat.classList.toggle("flex", attivo);
+    }
+
+    if (inputChat) {
+        inputChat.disabled = attivo;
+    }
+
+    if (pulsanteInviaChat) {
+        pulsanteInviaChat.disabled = attivo;
+        pulsanteInviaChat.textContent = attivo ? "Invio..." : "Invia";
+    }
+};
+
+const formattaElencoProgetti = (lista) =>
+    lista
+        .map(({ titolo, categoria, descrizione }) => `- ${titolo} (${categoria}): ${descrizione}`)
+        .join("\n");
+
+const generaRispostaPortfolio = (domanda) => {
+    const testo = domanda.trim().toLowerCase();
+
+    if (/\b(ai|llm|token|intelligenza artificiale)\b/.test(testo)) {
+        const progettiAI = filtraPerCategoria(progetti, "AI");
+        return `Ecco i miei progetti in ambito AI:\n${formattaElencoProgetti(progettiAI)}`;
+    }
+
+    if (/\b(html|html5|tailwind|css|accessibilit[aà]|semantic[oi]?)\b/.test(testo)) {
+        const progettiHTML = filtraPerCategoria(progetti, "HTML");
+        return `Ecco i miei progetti HTML e accessibilità:\n${formattaElencoProgetti(progettiHTML)}`;
+    }
+
+    if (/(progett|lavor|portfolio|github|repo)/.test(testo)) {
+        return `Nel mio portfolio trovi ${progetti.length} progetti:\n${formattaElencoProgetti(progetti)}`;
+    }
+
+    if (/(chi sei|chi sono|maurizio|presenta|sviluppatore|competenze|tecnologi)/.test(testo)) {
+        return "Sono Maurizio, sviluppatore web in apprendimento e appassionato di intelligenza artificiale. Realizzo siti web accessibili e utili usando HTML5 semantico, Tailwind CSS e JavaScript ES6.";
+    }
+
+    if (/(contatt|email|scriv|messaggio)/.test(testo)) {
+        return "Puoi contattarmi compilando il form nella sezione Contatti qui sotto oppure visitando il mio profilo GitHub dal footer.";
+    }
+
+    const corrispondenze = filtraPerRicerca(progetti, domanda);
+    if (corrispondenze.length > 0) {
+        return `Ho trovato questi progetti collegati alla tua domanda:\n${formattaElencoProgetti(corrispondenze)}`;
+    }
+
+    return "Non ho trovato una risposta precisa a questa domanda. Prova a chiedermi dei miei progetti (HTML o AI), di chi sono o di come contattarmi.";
+};
+
+const ottieniRispostaPortfolio = async (domanda, ritardoMs = 450) => {
+    await new Promise((resolve) => setTimeout(resolve, ritardoMs));
+    return generaRispostaPortfolio(domanda);
+};
+
+renderizzaStoricoChat();
+
+if (formChat && inputChat) {
+    formChat.addEventListener("submit", async (evento) => {
+        evento.preventDefault();
+
+        if (chatInCaricamento) {
+            return;
+        }
+
+        const domanda = inputChat.value.trim();
+
+        if (!domanda) {
+            return;
+        }
+
+        storicoMessaggi.push({ ruolo: "utente", testo: domanda });
+        renderizzaStoricoChat();
+        inputChat.value = "";
+
+        impostaCaricamentoChat(true);
+
+        try {
+            const risposta = await ottieniRispostaPortfolio(domanda);
+            storicoMessaggi.push({ ruolo: "assistente", testo: risposta });
+            renderizzaStoricoChat();
+        } catch (errore) {
+            console.error("Errore nella chat del portfolio:", errore);
+            storicoMessaggi.push({
+                ruolo: "errore",
+                testo: "Si è verificato un errore durante la generazione della risposta. Riprova tra poco."
+            });
+            renderizzaStoricoChat();
+        } finally {
+            impostaCaricamentoChat(false);
+            inputChat.focus();
+        }
+    });
+}
 
